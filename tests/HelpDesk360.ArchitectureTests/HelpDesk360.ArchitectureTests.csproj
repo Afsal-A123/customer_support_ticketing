@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="FluentAssertions" Version="8.3.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.13.0" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\HelpDesk360.API\HelpDesk360.API.csproj" />
+    <ProjectReference Include="..\..\src\HelpDesk360.Application\HelpDesk360.Application.csproj" />
+    <ProjectReference Include="..\..\src\HelpDesk360.Contracts\HelpDesk360.Contracts.csproj" />
+    <ProjectReference Include="..\..\src\HelpDesk360.Domain\HelpDesk360.Domain.csproj" />
+    <ProjectReference Include="..\..\src\HelpDesk360.Infrastructure\HelpDesk360.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

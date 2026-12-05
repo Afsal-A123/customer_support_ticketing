@@ -1,0 +1,57 @@
+using HelpDesk360.Application.Abstractions;
+using HelpDesk360.Infrastructure.Identity;
+using HelpDesk360.Infrastructure.Persistence;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace HelpDesk360.Infrastructure;
+
+public static class DependencyInjection
+{
+    public static IServiceCollection AddInfrastructure(
+        this IServiceCollection services,
+        IConfiguration configuration)
+    {
+        services.AddSingleton(TimeProvider.System);
+
+        var connectionString = configuration.GetConnectionString("DefaultConnection")
+            ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection must be configured.");
+
+        services.AddDbContext<AppDbContext>(options =>
+            options.UseNpgsql(connectionString, npgsql =>
+                npgsql.MigrationsAssembly(typeof(AppDbContext).Assembly.FullName)));
+
+        services.AddIdentityCore<ApplicationUser>(options =>
+            {
+                options.User.RequireUniqueEmail = true;
+                options.Password.RequireDigit = true;
+                options.Password.RequireLowercase = true;
+                options.Password.RequireUppercase = true;
+                options.Password.RequireNonAlphanumeric = false;
+                options.Password.RequiredLength = 8;
+            })
+            .AddRoles<IdentityRole<Guid>>()
+            .AddEntityFrameworkStores<AppDbContext>();
+
+        services.Configure<JwtOptions>(options =>
+        {
+            var section = configuration.GetSection(JwtOptions.SectionName);
+            options.Issuer = section[nameof(JwtOptions.Issuer)] ?? options.Issuer;
+            options.Audience = section[nameof(JwtOptions.Audience)] ?? options.Audience;
+            options.SigningKey = section[nameof(JwtOptions.SigningKey)] ?? options.SigningKey;
+            if (int.TryParse(section[nameof(JwtOptions.AccessTokenMinutes)], out var minutes) && minutes > 0)
+            {
+                options.AccessTokenMinutes = minutes;
+            }
+        });
+        services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
+        services.AddScoped<IIdentityAuthService, IdentityAuthService>();
+        services.AddScoped<ITicketWorkflowStore, TicketWorkflowStore>();
+        services.AddScoped<ITeamAgentWorkflowStore, TeamAgentWorkflowStore>();
+        services.AddScoped<DatabaseInitializer>();
+
+        return services;
+    }
+}
