@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from './features/auth/AuthContext';
 import { LoginPage } from './features/auth/LoginPage';
 import { RegisterPage } from './features/auth/RegisterPage';
 import { DashboardPage } from './features/dashboard/DashboardPage';
+import { ReportsAndSlaPage } from './features/reports/ReportsAndSlaPage';
 import { TeamManagementPage } from './features/teams/TeamManagementPage';
 import { CreateTicketPage } from './features/tickets/CreateTicketPage';
 import { TicketDetailPage } from './features/tickets/TicketDetailPage';
@@ -62,6 +63,14 @@ export function App() {
             element={
               <ProtectedRoute>
                 <TeamManagementPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/reports"
+            element={
+              <ProtectedRoute>
+                <ReportsAndSlaPage />
               </ProtectedRoute>
             }
           />

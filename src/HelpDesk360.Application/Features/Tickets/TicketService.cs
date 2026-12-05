@@ -89,40 +89,18 @@ public sealed class TicketService : ITicketService
 
         var (context, actorAgentTeamId, actorLeadsAnyTeam) = result.Value;
 
-        var isTeamLead = roles.Contains(RoleNames.TeamLead, StringComparer.OrdinalIgnoreCase);
-        if (isTeamLead)
-        {
-            var canLeadView = context.AssignedTeamLeadUserId == actorUserId
-                || (context.Ticket.AssignedAgentId is null && actorLeadsAnyTeam);
+        TicketAuthorizationRules.EnsureCanView(
+            actorUserId,
+            roles,
+            context.CustomerUserId,
+            context.Ticket.AssignedAgentId,
+            context.AssignedAgentUserId,
+            context.AssignedTeamId,
+            context.AssignedTeamLeadUserId,
+            actorAgentTeamId,
+            actorLeadsAnyTeam);
 
-            if (!canLeadView)
-            {
-                throw new ForbiddenAppException("You do not have access to tickets outside your team scope.");
-            }
-
-            return context.Ticket;
-        }
-
-        var isAgent = roles.Contains(RoleNames.SupportAgent, StringComparer.OrdinalIgnoreCase);
-        if (isAgent)
-        {
-            var canAgentView = context.AssignedAgentUserId == actorUserId
-                || (context.AssignedTeamId is not null && context.AssignedTeamId == actorAgentTeamId);
-
-            if (!canAgentView)
-            {
-                throw new ForbiddenAppException("You can only access tickets assigned to you or your team.");
-            }
-
-            return context.Ticket;
-        }
-
-        if (context.CustomerUserId == actorUserId)
-        {
-            return context.Ticket;
-        }
-
-        throw new ForbiddenAppException("Customers can only view their own tickets.");
+        return context.Ticket;
     }
 
     public async Task<TicketDetailDto> AssignTicketAsync(

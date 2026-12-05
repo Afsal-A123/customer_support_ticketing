@@ -1,6 +1,7 @@
 using HelpDesk360.Application.Abstractions;
 using HelpDesk360.Infrastructure.Identity;
 using HelpDesk360.Infrastructure.Persistence;
+using HelpDesk360.Infrastructure.Storage;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -49,7 +50,11 @@ public static class DependencyInjection
         services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
         services.AddScoped<IIdentityAuthService, IdentityAuthService>();
         services.AddScoped<ITicketWorkflowStore, TicketWorkflowStore>();
+        services.AddScoped<ITicketConversationStore, TicketConversationWorkflowStore>();
         services.AddScoped<ITeamAgentWorkflowStore, TeamAgentWorkflowStore>();
+        services.AddScoped<ISlaPolicyStore, SlaPolicyStore>();
+        services.AddScoped<IReportStore, ReportStore>();
+        services.AddSingleton<IFileStorageService, LocalFileStorageService>();
         services.AddScoped<DatabaseInitializer>();
 
         return services;

@@ -4,15 +4,16 @@ Enterprise customer-support ticketing platform built incrementally using **.NET 
 
 ## Current Status
 
-- **Milestone 1 — Slices 1–3 (Foundation, Auth, Ticketing, SLA Deadlines & Round-Robin Assignment): Implemented**
+- **Milestone 1 (Complete — Slices 1–5): Core Ticketing, Assignment, SLA, Conversation & Reports**
   - Clean Architecture solution (`Contracts`, `Domain`, `Application`, `Infrastructure`, `API`)
   - Domain model & PostgreSQL EF Core migrations (`InitialCreate`, `AddTicketNumberSequence`)
   - ASP.NET Core Identity + JWT Bearer authentication & role/resource authorization (`Customer`, `SupportAgent`, `TeamLead`)
-  - Auth & Metadata: `/api/v1/auth/register`, `/api/v1/auth/login`, `/api/v1/users/me`, `/api/v1/priorities`, `/api/v1/sla-policies`
-  - Ticketing & Assignment: `POST /api/v1/tickets`, `GET /api/v1/tickets/mine`, `GET /api/v1/tickets`, `GET /api/v1/tickets/{id}`, `POST /api/v1/tickets/{id}/assignments`
-  - Teams & Agents: `GET/POST /api/v1/teams`, `GET/POST /api/v1/teams/{id}/agents`, `PATCH /api/v1/agents/{id}`, `GET /api/v1/agents/me/tickets`
-  - Health checks (`/health`, `/health/live`) and OpenAPI/Swagger UI (`/swagger`)
-  - React + TypeScript + Vite + Tailwind CSS frontend with Customer Portal (create/list/detail), Support Agent queue, and Team Lead management console
+  - Auth & Metadata: `/api/v1/auth/register`, `/api/v1/auth/login`, `/api/v1/users/me`, `/api/v1/priorities`, `GET/POST/PUT /api/v1/sla-policies`
+  - Ticketing, Assignment & Lifecycle: `POST /api/v1/tickets`, `GET /api/v1/tickets/mine`, `GET /api/v1/tickets`, `GET /api/v1/tickets/{id}`, `POST /api/v1/tickets/{id}/assignments`, `PATCH /api/v1/tickets/{id}/status`, `POST /api/v1/tickets/{id}/resolve`, `POST /api/v1/tickets/{id}/reopen`
+  - Conversation & Attachments: `GET/POST /api/v1/tickets/{id}/replies`, `POST /api/v1/tickets/{id}/internal-notes`, `POST /api/v1/tickets/{id}/attachments`, `GET /api/v1/tickets/{id}/attachments/{attachmentId}`
+  - Teams, Agents & Reports: `GET/POST /api/v1/teams`, `GET/POST /api/v1/teams/{id}/agents`, `PATCH /api/v1/agents/{id}`, `GET /api/v1/agents/me/tickets`, `GET /api/v1/reports/{dashboard,sla-breaches,at-risk,agent-performance}`
+  - Health checks (`/health`, `/health/live`), OpenAPI/Swagger UI (`/swagger`), and [Postman Collection](postman/HelpDesk360.postman_collection.json)
+  - React + TypeScript + Vite + Tailwind CSS frontend with Customer Portal, Support Agent workspace, and Team Lead SLA/Reports console
   - Unit, Integration (`WebApplicationFactory`), and Clean Architecture tests
 - See [M1 Implementation Plan](docs/m1-implementation-plan.md) and [Database Design](docs/database-design.md) for details and upcoming vertical slices.
 

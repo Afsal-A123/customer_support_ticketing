@@ -1,0 +1,318 @@
+{
+  "info": {
+    "_postman_id": "7f3e2d91-5c4a-4b11-9d20-360000000001",
+    "name": "HelpDesk360 API (Milestone 1)",
+    "description": "Postman collection covering Authentication, Customer Ticketing, Agent Queue, Team Lead Management, SLA Policies, and Reports.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "customerToken", "value": "" },
+    { "key": "agentToken", "value": "" },
+    { "key": "teamLeadToken", "value": "" },
+    { "key": "priorityId", "value": "" },
+    { "key": "ticketId", "value": "" },
+    { "key": "teamId", "value": "" },
+    { "key": "agentId", "value": "" },
+    { "key": "policyId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+        },
+        {
+          "name": "Register Customer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"customer@acme.test\",\n  \"password\": \"CustomerPass123\",\n  \"displayName\": \"Alex Rivera\",\n  \"companyName\": \"Acme Corp\",\n  \"phoneNumber\": \"+1-555-0100\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/auth/register"
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"customer@acme.test\",\n  \"password\": \"CustomerPass123\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/auth/login"
+          }
+        },
+        {
+          "name": "Current User Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+            "url": "{{baseUrl}}/api/v1/users/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Customer",
+      "item": [
+        {
+          "name": "List Priorities",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+            "url": "{{baseUrl}}/api/v1/priorities"
+          }
+        },
+        {
+          "name": "Create Ticket",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subject\": \"Payment deducted but transaction failed\",\n  \"description\": \"Card was charged at checkout but order status remains failed.\",\n  \"category\": \"Billing & Payments\",\n  \"priorityId\": \"{{priorityId}}\",\n  \"channel\": \"Web\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/tickets"
+          }
+        },
+        {
+          "name": "My Tickets",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+            "url": "{{baseUrl}}/api/v1/tickets/mine?page=1&pageSize=20"
+          }
+        },
+        {
+          "name": "Get Ticket Detail",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+            "url": "{{baseUrl}}/api/v1/tickets/{{ticketId}}"
+          }
+        },
+        {
+          "name": "Add Public Reply",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"message\": \"Here is the transaction reference TXN-9021.\"\n}" },
+            "url": "{{baseUrl}}/api/v1/tickets/{{ticketId}}/replies"
+          }
+        },
+        {
+          "name": "Get Conversation Replies",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+            "url": "{{baseUrl}}/api/v1/tickets/{{ticketId}}/replies"
+          }
+        },
+        {
+          "name": "Reopen Ticket",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"reason\": \"Same payment error occurred again.\"\n}" },
+            "url": "{{baseUrl}}/api/v1/tickets/{{ticketId}}/reopen"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Agent",
+      "item": [
+        {
+          "name": "My Assigned Tickets",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{agentToken}}" }],
+            "url": "{{baseUrl}}/api/v1/agents/me/tickets?page=1&pageSize=20"
+          }
+        },
+        {
+          "name": "Add Agent Public Reply",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{agentToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"message\": \"We are investigating your payment gateway trace now.\"\n}" },
+            "url": "{{baseUrl}}/api/v1/tickets/{{ticketId}}/replies"
+          }
+        },
+        {
+          "name": "Add Internal Note",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{agentToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"message\": \"Escalating gateway timeout to billing squad.\"\n}" },
+            "url": "{{baseUrl}}/api/v1/tickets/{{ticketId}}/internal-notes"
+          }
+        },
+        {
+          "name": "Update Status (WaitingForCustomer)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{agentToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"WaitingForCustomer\",\n  \"reason\": \"Waiting on customer screenshot\"\n}" },
+            "url": "{{baseUrl}}/api/v1/tickets/{{ticketId}}/status"
+          }
+        },
+        {
+          "name": "Resolve Ticket",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{agentToken}}" }],
+            "url": "{{baseUrl}}/api/v1/tickets/{{ticketId}}/resolve"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Team Lead",
+      "item": [
+        {
+          "name": "List Teams",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{teamLeadToken}}" }],
+            "url": "{{baseUrl}}/api/v1/teams"
+          }
+        },
+        {
+          "name": "Create Team",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{teamLeadToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Payments Escalation\"\n}" },
+            "url": "{{baseUrl}}/api/v1/teams"
+          }
+        },
+        {
+          "name": "Provision Support Agent",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{teamLeadToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"agent2@helpdesk360.test\",\n  \"password\": \"AgentPass123\",\n  \"displayName\": \"Sam Agent\",\n  \"maxConcurrentTickets\": 10\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/teams/{{teamId}}/agents"
+          }
+        },
+        {
+          "name": "List Unassigned Tickets",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{teamLeadToken}}" }],
+            "url": "{{baseUrl}}/api/v1/tickets?unassignedOnly=true"
+          }
+        },
+        {
+          "name": "Reassign Ticket",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{teamLeadToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"agentId\": \"{{agentId}}\",\n  \"reason\": \"Balancing team workload\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/tickets/{{ticketId}}/assignments"
+          }
+        }
+      ]
+    },
+    {
+      "name": "SLA and Reports",
+      "item": [
+        {
+          "name": "List SLA Policies",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{teamLeadToken}}" }],
+            "url": "{{baseUrl}}/api/v1/sla-policies"
+          }
+        },
+        {
+          "name": "Update SLA Policy",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{teamLeadToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstResponseMinutes\": 15,\n  \"resolutionMinutes\": 120,\n  \"warningThresholdMinutes\": 5,\n  \"isActive\": true\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/sla-policies/{{policyId}}"
+          }
+        },
+        {
+          "name": "Dashboard Report",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{teamLeadToken}}" }],
+            "url": "{{baseUrl}}/api/v1/reports/dashboard"
+          }
+        },
+        {
+          "name": "SLA Breaches Report",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{teamLeadToken}}" }],
+            "url": "{{baseUrl}}/api/v1/reports/sla-breaches"
+          }
+        },
+        {
+          "name": "At-Risk Tickets Report",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{teamLeadToken}}" }],
+            "url": "{{baseUrl}}/api/v1/reports/at-risk"
+          }
+        },
+        {
+          "name": "Agent Performance Report",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{teamLeadToken}}" }],
+            "url": "{{baseUrl}}/api/v1/reports/agent-performance"
+          }
+        }
+      ]
+    }
+  ]
+}

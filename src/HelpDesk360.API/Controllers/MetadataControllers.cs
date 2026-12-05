@@ -1,4 +1,7 @@
+using HelpDesk360.API.Authorization;
+using HelpDesk360.Application.Features.Tickets;
 using HelpDesk360.Contracts.Common;
+using HelpDesk360.Contracts.Sla;
 using HelpDesk360.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -43,33 +46,39 @@ public sealed class PrioritiesController : ControllerBase
 [Authorize(Roles = RoleNames.TeamLead)]
 public sealed class SlaPoliciesController : ControllerBase
 {
-    private readonly AppDbContext _dbContext;
+    private readonly ISlaPolicyService _slaPolicyService;
 
-    public SlaPoliciesController(AppDbContext dbContext)
+    public SlaPoliciesController(ISlaPolicyService slaPolicyService)
     {
-        _dbContext = dbContext;
+        _slaPolicyService = slaPolicyService;
     }
 
     [HttpGet]
-    [ProducesResponseType(StatusCodes.Status200OK)]
-    public async Task<IActionResult> GetPolicies(CancellationToken cancellationToken)
+    [ProducesResponseType<IReadOnlyList<SlaPolicyDto>>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<IReadOnlyList<SlaPolicyDto>>> GetPolicies(CancellationToken cancellationToken)
     {
-        var policies = await _dbContext.SlaPolicies
-            .AsNoTracking()
-            .Include(s => s.Priority)
-            .OrderBy(s => s.Priority!.SortOrder)
-            .Select(s => new
-            {
-                s.Id,
-                s.PriorityId,
-                PriorityName = s.Priority!.Name,
-                s.FirstResponseMinutes,
-                s.ResolutionMinutes,
-                s.WarningThresholdMinutes,
-                s.IsActive
-            })
-            .ToListAsync(cancellationToken);
-
+        var policies = await _slaPolicyService.GetPoliciesAsync(cancellationToken);
         return Ok(policies);
+    }
+
+    [HttpPost]
+    [ProducesResponseType<SlaPolicyDto>(StatusCodes.Status201Created)]
+    public async Task<ActionResult<SlaPolicyDto>> CreatePolicy(
+        [FromBody] CreateSlaPolicyRequest request,
+        CancellationToken cancellationToken)
+    {
+        var created = await _slaPolicyService.CreatePolicyAsync(User.GetUserId(), request, cancellationToken);
+        return Created($"/api/v1/sla-policies/{created.Id}", created);
+    }
+
+    [HttpPut("{id:guid}")]
+    [ProducesResponseType<SlaPolicyDto>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<SlaPolicyDto>> UpdatePolicy(
+        Guid id,
+        [FromBody] UpdateSlaPolicyRequest request,
+        CancellationToken cancellationToken)
+    {
+        var updated = await _slaPolicyService.UpdatePolicyAsync(User.GetUserId(), id, request, cancellationToken);
+        return Ok(updated);
     }
 }

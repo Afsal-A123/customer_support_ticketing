@@ -47,6 +47,28 @@ export interface TicketSummary {
   isResolutionBreached: boolean;
 }
 
+export interface TicketAttachment {
+  id: string;
+  ticketId: string;
+  replyId?: string | null;
+  fileName: string;
+  contentType: string;
+  sizeBytes: number;
+  createdAtUtc: string;
+}
+
+export interface TicketReply {
+  id: string;
+  ticketId: string;
+  senderUserId: string;
+  senderDisplayName: string;
+  senderRole: string;
+  message: string;
+  visibility: 'Public' | 'Internal';
+  createdAtUtc: string;
+  attachments: TicketAttachment[];
+}
+
 export interface TicketDetail {
   id: string;
   ticketNumber: string;
@@ -66,6 +88,7 @@ export interface TicketDetail {
   resolvedAtUtc?: string | null;
   sla?: TicketSla | null;
   assignmentHistory: TicketAssignmentHistory[];
+  attachments: TicketAttachment[];
 }
 
 export interface CreateTicketPayload {
@@ -112,4 +135,82 @@ export interface ProvisionAgentPayload {
   password: string;
   displayName: string;
   maxConcurrentTickets: number;
+}
+
+export interface SlaPolicy {
+  id: string;
+  priorityId: string;
+  priorityName: string;
+  firstResponseMinutes: number;
+  resolutionMinutes: number;
+  warningThresholdMinutes: number;
+  isActive: boolean;
+  createdAtUtc: string;
+}
+
+export interface ReportFilterParams {
+  fromUtc?: string;
+  toUtc?: string;
+  teamId?: string;
+  agentId?: string;
+  priorityId?: string;
+  status?: string;
+}
+
+export interface CountByLabel {
+  label: string;
+  count: number;
+}
+
+export interface DashboardReport {
+  totalTickets: number;
+  openTickets: number;
+  unassignedTickets: number;
+  atRiskTickets: number;
+  breachedTickets: number;
+  firstResponseComplianceRatePercent: number;
+  resolutionComplianceRatePercent: number;
+  averageFirstResponseMinutes: number;
+  averageResolutionMinutes: number;
+  ticketsByStatus: CountByLabel[];
+  ticketsByPriority: CountByLabel[];
+}
+
+export interface SlaBreachItem {
+  ticketId: string;
+  ticketNumber: string;
+  subject: string;
+  priorityName: string;
+  status: string;
+  assignedAgentName?: string | null;
+  responseDueAtUtc: string;
+  resolutionDueAtUtc: string;
+  isResponseBreached: boolean;
+  isResolutionBreached: boolean;
+  createdAtUtc: string;
+}
+
+export interface AtRiskTicket {
+  ticketId: string;
+  ticketNumber: string;
+  subject: string;
+  priorityName: string;
+  status: string;
+  assignedAgentName?: string | null;
+  riskType: string;
+  deadlineUtc: string;
+  minutesRemaining: number;
+}
+
+export interface AgentPerformance {
+  agentId: string;
+  agentName: string;
+  teamName: string;
+  isAvailable: boolean;
+  totalAssigned: number;
+  activeTickets: number;
+  resolvedTickets: number;
+  breachedTickets: number;
+  averageFirstResponseMinutes: number;
+  averageResolutionMinutes: number;
 }

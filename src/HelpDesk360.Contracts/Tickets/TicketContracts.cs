@@ -67,7 +67,8 @@ public sealed record TicketDetailDto(
     DateTimeOffset UpdatedAtUtc,
     DateTimeOffset? ResolvedAtUtc,
     TicketSlaDto? Sla,
-    IReadOnlyList<TicketAssignmentHistoryDto> AssignmentHistory);
+    IReadOnlyList<TicketAssignmentHistoryDto> AssignmentHistory,
+    IReadOnlyList<TicketAttachmentDto> Attachments);
 
 public sealed record TicketFilterQuery(
     string? Status = null,

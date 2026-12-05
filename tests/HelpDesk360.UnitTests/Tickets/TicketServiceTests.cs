@@ -93,5 +93,6 @@ public sealed class TicketServiceTests
             DateTimeOffset.UtcNow,
             null,
             null,
+            [],
             []);
 }

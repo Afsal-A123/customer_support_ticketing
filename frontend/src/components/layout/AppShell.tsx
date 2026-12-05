@@ -17,6 +17,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     { to: '/dashboard', label: 'Workspace', show: true },
     { to: '/tickets/new', label: 'New Ticket', show: isCustomer },
     { to: '/teams', label: 'Teams & Agents', show: isTeamLead || isAgent },
+    { to: '/reports', label: 'SLA & Reports', show: isTeamLead },
   ].filter((item) => item.show);
 
   return (

@@ -13,7 +13,10 @@ public static class DependencyInjection
         services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly);
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<ITicketService, TicketService>();
+        services.AddScoped<ITicketConversationService, TicketConversationService>();
         services.AddScoped<ITeamAgentService, TeamAgentService>();
+        services.AddScoped<ISlaPolicyService, SlaPolicyService>();
+        services.AddScoped<IReportService, ReportService>();
         return services;
     }
 }

@@ -73,15 +73,15 @@ HelpDesk360/
 - [x] `GET /api/v1/agents/me/tickets`, `GET /api/v1/tickets`, `POST /api/v1/tickets/{id}/assignments`
 - [x] Agent Workspace UI & Team Lead team/agent management views
 
-### Slice 4: Conversation, Internal Notes, Attachments & Lifecycle
-- [ ] `POST /api/v1/tickets/{id}/replies`, `GET /api/v1/tickets/{id}/replies`, `POST /api/v1/tickets/{id}/internal-notes`
-- [ ] Strict visibility filtering (Customers never receive `Internal` notes)
-- [ ] Attachment upload/download with size/MIME/extension checks
-- [ ] Status transitions: `PATCH /api/v1/tickets/{id}/status`, `POST /api/v1/tickets/{id}/resolve`, `POST /api/v1/tickets/{id}/reopen`
-- [ ] First-response and resolution SLA completion & pause tracking
+### Slice 4: Conversation, Internal Notes, Attachments & Lifecycle (Completed)
+- [x] `POST /api/v1/tickets/{id}/replies`, `GET /api/v1/tickets/{id}/replies`, `POST /api/v1/tickets/{id}/internal-notes`
+- [x] Strict visibility filtering (Customers never receive `Internal` notes)
+- [x] Attachment upload/download with size/MIME/extension checks (`IFileStorageService` / `LocalFileStorageService`)
+- [x] Status transitions: `PATCH /api/v1/tickets/{id}/status`, `POST /api/v1/tickets/{id}/resolve`, `POST /api/v1/tickets/{id}/reopen`
+- [x] First-response and resolution SLA completion, pause/resume, and reopen policy (`SlaLifecycleCalculator`)
 
-### Slice 5: SLA Policies, Reports, Postman & M1 Hardening
-- [ ] `GET/POST/PUT /api/v1/sla-policies`
-- [ ] Reporting endpoints (`/api/v1/reports/dashboard`, `/sla-breaches`, `/at-risk`, `/agent-performance`)
-- [ ] Team Lead Console UI (dashboard, SLA policies, team/agent management, breach reports)
-- [ ] Postman collection & M1 end-to-end verification
+### Slice 5: SLA Policies, Reports, Postman & M1 Hardening (Completed)
+- [x] `GET/POST/PUT /api/v1/sla-policies`
+- [x] Reporting endpoints (`/api/v1/reports/dashboard`, `/sla-breaches`, `/at-risk`, `/agent-performance`)
+- [x] Team Lead Console UI (dashboard, SLA policies, team/agent management, breach & at-risk reports)
+- [x] Postman collection (`postman/HelpDesk360.postman_collection.json`) & M1 end-to-end verification
