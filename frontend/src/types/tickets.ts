@@ -214,3 +214,16 @@ export interface AgentPerformance {
   averageFirstResponseMinutes: number;
   averageResolutionMinutes: number;
 }
+
+export interface TicketEscalationItem {
+  id: string;
+  ticketId: string;
+  ticketNumber: string;
+  ticketSubject: string;
+  ticketStatus: string;
+  teamLeadUserId: string;
+  escalationType: string;
+  reason: string;
+  createdAtUtc: string;
+  acknowledgedAtUtc?: string | null;
+}

@@ -9,6 +9,7 @@ import type {
   DashboardReport,
   SlaBreachItem,
   SlaPolicy,
+  TicketEscalationItem,
 } from '../../types/tickets';
 import { useAuth } from '../auth/AuthContext';
 
@@ -22,6 +23,7 @@ export function ReportsAndSlaPage() {
   const [breaches, setBreaches] = useState<SlaBreachItem[]>([]);
   const [atRisk, setAtRisk] = useState<AtRiskTicket[]>([]);
   const [performance, setPerformance] = useState<AgentPerformance[]>([]);
+  const [escalations, setEscalations] = useState<TicketEscalationItem[]>([]);
   const [policies, setPolicies] = useState<SlaPolicy[]>([]);
   const [editingPolicy, setEditingPolicy] = useState<SlaPolicy | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -36,13 +38,14 @@ export function ReportsAndSlaPage() {
         priorityId: priorityFilter || undefined,
         status: statusFilter || undefined,
       };
-      const [prioRes, dashRes, breachRes, riskRes, perfRes, policyRes] = await Promise.all([
+      const [prioRes, dashRes, breachRes, riskRes, perfRes, policyRes, escRes] = await Promise.all([
         apiClient.getPriorities(token),
         apiClient.getDashboardReport(token, filter),
         apiClient.getSlaBreaches(token, filter),
         apiClient.getAtRiskTickets(token, filter),
         apiClient.getAgentPerformance(token, filter),
         apiClient.getSlaPolicies(token),
+        apiClient.getEscalations(token, false),
       ]);
       setPriorities(prioRes);
       setDashboard(dashRes);
@@ -50,6 +53,7 @@ export function ReportsAndSlaPage() {
       setAtRisk(riskRes);
       setPerformance(perfRes);
       setPolicies(policyRes);
+      setEscalations(escRes);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Unable to load SLA reports.');
     } finally {
@@ -75,6 +79,17 @@ export function ReportsAndSlaPage() {
       setEditingPolicy(null);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Unable to update SLA policy.');
+    }
+  };
+
+  const handleAcknowledgeEscalation = async (escalationId: string) => {
+    if (!token) return;
+    setError(null);
+    try {
+      const updated = await apiClient.acknowledgeEscalation(token, escalationId);
+      setEscalations((prev) => prev.map((e) => (e.id === updated.id ? updated : e)));
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Unable to acknowledge escalation.');
     }
   };
 
@@ -222,6 +237,52 @@ export function ReportsAndSlaPage() {
                   </ul>
                 )}
               </div>
+            </section>
+
+            <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+              <h2 className="text-base font-semibold text-slate-900">
+                Escalation History ({escalations.length})
+              </h2>
+              {escalations.length === 0 ? (
+                <p className="mt-3 text-sm text-slate-500">No escalations recorded yet.</p>
+              ) : (
+                <ul className="mt-3 divide-y divide-slate-100 text-sm">
+                  {escalations.map((esc) => (
+                    <li key={esc.id} className="py-2.5 flex flex-wrap items-center justify-between gap-4">
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <Link
+                            to={`/tickets/${esc.ticketId}`}
+                            className="font-medium text-indigo-600 hover:underline"
+                          >
+                            {esc.ticketNumber}
+                          </Link>
+                          <span className="rounded bg-rose-50 px-2 py-0.5 text-xs font-medium text-rose-700">
+                            {esc.escalationType}
+                          </span>
+                          <span className="text-xs text-slate-500">
+                            {new Date(esc.createdAtUtc).toLocaleString()}
+                          </span>
+                        </div>
+                        <p className="text-slate-700">{esc.reason}</p>
+                      </div>
+                      {esc.acknowledgedAtUtc ? (
+                        <span className="rounded bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700">
+                          Acknowledged
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => handleAcknowledgeEscalation(esc.id)}
+                          className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 cursor-pointer"
+                        >
+                          Acknowledge
+                        </button>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
             </section>
 
             <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">

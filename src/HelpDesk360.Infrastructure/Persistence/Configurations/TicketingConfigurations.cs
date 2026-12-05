@@ -202,6 +202,20 @@ public sealed class OutboxMessageConfiguration : IEntityTypeConfiguration<Outbox
         builder.Property(x => x.PayloadJson).HasColumnType("jsonb").IsRequired();
         builder.Property(x => x.LastError).HasMaxLength(1000);
 
-        builder.HasIndex(x => x.ProcessedAtUtc);
+        builder.HasIndex(x => x.EventId).IsUnique();
+        builder.HasIndex(x => new { x.ProcessedAtUtc, x.DeadLetteredAtUtc });
+    }
+}
+
+public sealed class ProcessedEventConfiguration : IEntityTypeConfiguration<ProcessedEvent>
+{
+    public void Configure(EntityTypeBuilder<ProcessedEvent> builder)
+    {
+        builder.ToTable("ProcessedEvents");
+        builder.HasKey(x => x.Id);
+        builder.Property(x => x.ConsumerName).HasMaxLength(120).IsRequired();
+        builder.Property(x => x.EventType).HasMaxLength(150).IsRequired();
+
+        builder.HasIndex(x => new { x.EventId, x.ConsumerName }).IsUnique();
     }
 }

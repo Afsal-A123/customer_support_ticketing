@@ -20,6 +20,7 @@ import type {
   TeamItem,
   TicketAttachment,
   TicketDetail,
+  TicketEscalationItem,
   TicketFilterParams,
   TicketReply,
   TicketSummary,
@@ -310,6 +311,20 @@ export const apiClient = {
     request<AgentPerformance[]>(
       `/api/v1/reports/agent-performance${buildReportQueryString(filter)}`,
       { method: 'GET' },
+      token,
+    ),
+
+  getEscalations: (token: string, unacknowledgedOnly = false) =>
+    request<TicketEscalationItem[]>(
+      `/api/v1/escalations${unacknowledgedOnly ? '?unacknowledgedOnly=true' : ''}`,
+      { method: 'GET' },
+      token,
+    ),
+
+  acknowledgeEscalation: (token: string, escalationId: string) =>
+    request<TicketEscalationItem>(
+      `/api/v1/escalations/${escalationId}/acknowledge`,
+      { method: 'POST' },
       token,
     ),
 };

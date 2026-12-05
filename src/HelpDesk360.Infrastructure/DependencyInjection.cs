@@ -1,5 +1,6 @@
 using HelpDesk360.Application.Abstractions;
 using HelpDesk360.Infrastructure.Identity;
+using HelpDesk360.Infrastructure.Messaging;
 using HelpDesk360.Infrastructure.Persistence;
 using HelpDesk360.Infrastructure.Storage;
 using Microsoft.AspNetCore.Identity;
@@ -54,6 +55,11 @@ public static class DependencyInjection
         services.AddScoped<ITeamAgentWorkflowStore, TeamAgentWorkflowStore>();
         services.AddScoped<ISlaPolicyStore, SlaPolicyStore>();
         services.AddScoped<IReportStore, ReportStore>();
+        services.AddScoped<IOutboxProcessor, OutboxProcessor>();
+        services.AddScoped<ISlaEscalationService, SlaEscalationService>();
+        services.AddScoped<IEventBusPublisher, InProcessEventBus>();
+        services.AddScoped<IIntegrationEventConsumer, IdempotentAuditEventConsumer>();
+        services.AddSingleton<INotificationSender, LoggingNotificationSender>();
         services.AddSingleton<IFileStorageService, LocalFileStorageService>();
         services.AddScoped<DatabaseInitializer>();
 

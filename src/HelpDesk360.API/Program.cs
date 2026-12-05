@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json;
 using HelpDesk360.API.Health;
+using HelpDesk360.API.HostedServices;
 using HelpDesk360.API.Middleware;
 using HelpDesk360.Application;
 using HelpDesk360.Contracts.Common;
@@ -18,6 +19,16 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
+
+if (builder.Configuration.GetValue<bool>("Messaging:EnableOutboxWorker", true))
+{
+    builder.Services.AddHostedService<OutboxPublisherHostedService>();
+}
+
+if (builder.Configuration.GetValue<bool>("SlaClock:EnableLocalMonitor", true))
+{
+    builder.Services.AddHostedService<LocalSlaMonitorHostedService>();
+}
 
 builder.Services.AddControllers();
 builder.Services.AddProblemDetails();

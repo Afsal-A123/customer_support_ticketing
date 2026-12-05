@@ -20,5 +20,6 @@
     <ProjectReference Include="..\..\src\HelpDesk360.Application\HelpDesk360.Application.csproj" />
     <ProjectReference Include="..\..\src\HelpDesk360.Contracts\HelpDesk360.Contracts.csproj" />
     <ProjectReference Include="..\..\src\HelpDesk360.Domain\HelpDesk360.Domain.csproj" />
+    <ProjectReference Include="..\..\src\HelpDesk360.Functions\HelpDesk360.Functions.csproj" />
   </ItemGroup>
 </Project>

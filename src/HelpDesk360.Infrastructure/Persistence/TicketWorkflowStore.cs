@@ -2,6 +2,7 @@ using System.Text.Json;
 using HelpDesk360.Application.Abstractions;
 using HelpDesk360.Application.Exceptions;
 using HelpDesk360.Contracts.Common;
+using HelpDesk360.Contracts.Events;
 using HelpDesk360.Contracts.Tickets;
 using HelpDesk360.Domain.Entities;
 using HelpDesk360.Domain.Enums;
@@ -117,21 +118,27 @@ public sealed class TicketWorkflowStore : ITicketWorkflowStore
 
             await AssignViaRoundRobinAsync(ticket, actorUserId, now, isRelational, cancellationToken);
 
-            var createdPayload = JsonSerializer.Serialize(new
-            {
-                ticketId = ticket.Id,
-                ticketNumber = ticket.TicketNumber,
-                customerId = ticket.CustomerId,
-                priorityId = ticket.PriorityId,
-                assignedAgentId = ticket.AssignedAgentId,
+            var correlationId = Guid.NewGuid();
+            var createdEvent = new TicketCreatedEvent(
+                Guid.NewGuid(),
+                1,
+                correlationId,
+                null,
+                ticket.Id,
+                ticket.TicketNumber,
+                ticket.CustomerId,
+                ticket.PriorityId,
+                ticket.AssignedAgentId,
                 responseDueAtUtc,
-                resolutionDueAtUtc
-            });
+                resolutionDueAtUtc,
+                now);
+
+            var createdPayload = JsonSerializer.Serialize(createdEvent);
 
             _dbContext.AuditLogs.Add(new AuditLog
             {
                 AggregateId = ticket.Id,
-                EventType = "TicketCreated",
+                EventType = nameof(TicketCreatedEvent),
                 ActorUserId = actorUserId,
                 PayloadJson = createdPayload,
                 CreatedAtUtc = now
@@ -139,7 +146,11 @@ public sealed class TicketWorkflowStore : ITicketWorkflowStore
 
             _dbContext.OutboxMessages.Add(new OutboxMessage
             {
-                EventType = "TicketCreated",
+                EventId = createdEvent.EventId,
+                SchemaVersion = createdEvent.SchemaVersion,
+                CorrelationId = createdEvent.CorrelationId,
+                CausationId = createdEvent.CausationId,
+                EventType = nameof(TicketCreatedEvent),
                 PayloadJson = createdPayload,
                 CreatedAtUtc = now
             });

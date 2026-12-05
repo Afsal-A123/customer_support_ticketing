@@ -4,17 +4,13 @@ Enterprise customer-support ticketing platform built incrementally using **.NET 
 
 ## Current Status
 
-- **Milestone 1 (Complete — Slices 1–5): Core Ticketing, Assignment, SLA, Conversation & Reports**
-  - Clean Architecture solution (`Contracts`, `Domain`, `Application`, `Infrastructure`, `API`)
-  - Domain model & PostgreSQL EF Core migrations (`InitialCreate`, `AddTicketNumberSequence`)
+- **Milestone 1 (Complete)** & **Milestone 2 (Complete): Service Boundaries, Outbox Events, Escalations & Durable SLA Clock**
+  - Clean Architecture solution (`Contracts`, `Domain`, `Application`, `Infrastructure`, `API`, `Functions`)
+  - Domain model & PostgreSQL EF Core migrations (`InitialCreate`, `AddTicketNumberSequence`, `AddOutboxMetadataAndProcessedEvents`)
   - ASP.NET Core Identity + JWT Bearer authentication & role/resource authorization (`Customer`, `SupportAgent`, `TeamLead`)
-  - Auth & Metadata: `/api/v1/auth/register`, `/api/v1/auth/login`, `/api/v1/users/me`, `/api/v1/priorities`, `GET/POST/PUT /api/v1/sla-policies`
-  - Ticketing, Assignment & Lifecycle: `POST /api/v1/tickets`, `GET /api/v1/tickets/mine`, `GET /api/v1/tickets`, `GET /api/v1/tickets/{id}`, `POST /api/v1/tickets/{id}/assignments`, `PATCH /api/v1/tickets/{id}/status`, `POST /api/v1/tickets/{id}/resolve`, `POST /api/v1/tickets/{id}/reopen`
-  - Conversation & Attachments: `GET/POST /api/v1/tickets/{id}/replies`, `POST /api/v1/tickets/{id}/internal-notes`, `POST /api/v1/tickets/{id}/attachments`, `GET /api/v1/tickets/{id}/attachments/{attachmentId}`
-  - Teams, Agents & Reports: `GET/POST /api/v1/teams`, `GET/POST /api/v1/teams/{id}/agents`, `PATCH /api/v1/agents/{id}`, `GET /api/v1/agents/me/tickets`, `GET /api/v1/reports/{dashboard,sla-breaches,at-risk,agent-performance}`
-  - Health checks (`/health`, `/health/live`), OpenAPI/Swagger UI (`/swagger`), and [Postman Collection](postman/HelpDesk360.postman_collection.json)
-  - React + TypeScript + Vite + Tailwind CSS frontend with Customer Portal, Support Agent workspace, and Team Lead SLA/Reports console
-  - Unit, Integration (`WebApplicationFactory`), and Clean Architecture tests
+  - Versioned event contracts (`HelpDesk360.Contracts.Events`), transactional Outbox + retry/dead-lettering (`OutboxProcessor`), and idempotent consumers (`ProcessedEvents`)
+  - Nearing-breach & breach escalation engine (`ISlaEscalationService`), `GET /api/v1/escalations`, `POST /api/v1/escalations/{id}/acknowledge`, and Azure Durable Functions `.NET` isolated SLA orchestrator (`src/HelpDesk360.Functions`) with local dev monitor fallback
+  - See [Event Contracts & Durable SLA Clock](docs/event-contracts.md), [M1 Implementation Plan](docs/m1-implementation-plan.md), and [Database Design](docs/database-design.md)
 - See [M1 Implementation Plan](docs/m1-implementation-plan.md) and [Database Design](docs/database-design.md) for details and upcoming vertical slices.
 
 ## Prerequisites
