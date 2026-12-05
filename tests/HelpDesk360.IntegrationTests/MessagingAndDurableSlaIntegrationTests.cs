@@ -67,7 +67,7 @@ public sealed class MessagingAndDurableSlaIntegrationTests : IClassFixture<TestW
 
         var processedRows = await db.ProcessedEvents
             .AsNoTracking()
-            .CountAsync(e => e.EventId == outboxRow.EventId);
+            .CountAsync(e => e.EventId == outboxRow.EventId && e.ConsumerName == consumers[0].ConsumerName);
         processedRows.Should().Be(1);
 
         // Verify retry + dead-lettering with a failing publisher

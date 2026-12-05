@@ -1,4 +1,5 @@
 using HelpDesk360.Application.Abstractions;
+using HelpDesk360.Infrastructure.Email;
 using HelpDesk360.Infrastructure.Identity;
 using HelpDesk360.Infrastructure.Messaging;
 using HelpDesk360.Infrastructure.Persistence;
@@ -55,12 +56,43 @@ public static class DependencyInjection
         services.AddScoped<ITeamAgentWorkflowStore, TeamAgentWorkflowStore>();
         services.AddScoped<ISlaPolicyStore, SlaPolicyStore>();
         services.AddScoped<IReportStore, ReportStore>();
+        services.AddScoped<IChatWorkflowStore, ChatWorkflowStore>();
         services.AddScoped<IOutboxProcessor, OutboxProcessor>();
         services.AddScoped<ISlaEscalationService, SlaEscalationService>();
         services.AddScoped<IEventBusPublisher, InProcessEventBus>();
         services.AddScoped<IIntegrationEventConsumer, IdempotentAuditEventConsumer>();
+        services.AddScoped<IIntegrationEventConsumer, EmailNotificationEventConsumer>();
         services.AddSingleton<INotificationSender, LoggingNotificationSender>();
         services.AddSingleton<IFileStorageService, LocalFileStorageService>();
+
+        services.Configure<EmailOptions>(options =>
+        {
+            var section = configuration.GetSection(EmailOptions.SectionName);
+            options.Provider = section[nameof(EmailOptions.Provider)] ?? options.Provider;
+            options.FromAddress = section[nameof(EmailOptions.FromAddress)] ?? options.FromAddress;
+            options.SmtpHost = section[nameof(EmailOptions.SmtpHost)] ?? options.SmtpHost;
+            if (int.TryParse(section[nameof(EmailOptions.SmtpPort)], out var port) && port > 0)
+            {
+                options.SmtpPort = port;
+            }
+            options.SmtpUsername = section[nameof(EmailOptions.SmtpUsername)] ?? options.SmtpUsername;
+            options.SmtpPassword = section[nameof(EmailOptions.SmtpPassword)] ?? options.SmtpPassword;
+            if (bool.TryParse(section[nameof(EmailOptions.UseSsl)], out var useSsl))
+            {
+                options.UseSsl = useSsl;
+            }
+        });
+
+        var emailProvider = configuration["Email:Provider"];
+        if (string.Equals(emailProvider, "Smtp", StringComparison.OrdinalIgnoreCase))
+        {
+            services.AddScoped<IEmailSender, SmtpEmailSender>();
+        }
+        else
+        {
+            services.AddScoped<IEmailSender, LoggingEmailSender>();
+        }
+
         services.AddScoped<DatabaseInitializer>();
 
         return services;

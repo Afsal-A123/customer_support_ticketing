@@ -7,6 +7,11 @@ import type {
   UserProfile,
 } from '../types/auth';
 import type {
+  ChatMessageItem,
+  ChatSessionDetail,
+  ChatSessionItem,
+} from '../types/chat';
+import type {
   AgentItem,
   AgentPerformance,
   AtRiskTicket,
@@ -325,6 +330,37 @@ export const apiClient = {
     request<TicketEscalationItem>(
       `/api/v1/escalations/${escalationId}/acknowledge`,
       { method: 'POST' },
+      token,
+    ),
+
+  startChatSession: (token: string, subject: string, ticketId?: string) =>
+    request<ChatSessionItem>(
+      '/api/v1/chats',
+      { method: 'POST', body: JSON.stringify({ subject, ticketId: ticketId ?? null }) },
+      token,
+    ),
+
+  getChatSessions: (token: string) =>
+    request<ChatSessionItem[]>('/api/v1/chats', { method: 'GET' }, token),
+
+  getChatSessionDetail: (token: string, sessionId: string) =>
+    request<ChatSessionDetail>(`/api/v1/chats/${sessionId}`, { method: 'GET' }, token),
+
+  sendChatMessage: (token: string, sessionId: string, message: string) =>
+    request<ChatMessageItem>(
+      `/api/v1/chats/${sessionId}/messages`,
+      { method: 'POST', body: JSON.stringify({ message }) },
+      token,
+    ),
+
+  convertChatToTicket: (
+    token: string,
+    sessionId: string,
+    payload: { priorityId: string; category: string; subject?: string },
+  ) =>
+    request<TicketDetail>(
+      `/api/v1/chats/${sessionId}/convert-to-ticket`,
+      { method: 'POST', body: JSON.stringify(payload) },
       token,
     ),
 };

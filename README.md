@@ -4,12 +4,14 @@ Enterprise customer-support ticketing platform built incrementally using **.NET 
 
 ## Current Status
 
-- **Milestone 1 (Complete)** & **Milestone 2 (Complete): Service Boundaries, Outbox Events, Escalations & Durable SLA Clock**
+- **Milestone 1–3 (Complete): Ticketing, SLA & Durable Clock, SignalR Live Chat, Email Integration & Key Vault**
   - Clean Architecture solution (`Contracts`, `Domain`, `Application`, `Infrastructure`, `API`, `Functions`)
-  - Domain model & PostgreSQL EF Core migrations (`InitialCreate`, `AddTicketNumberSequence`, `AddOutboxMetadataAndProcessedEvents`)
+  - Domain model & PostgreSQL EF Core migrations (`InitialCreate`, `AddTicketNumberSequence`, `AddOutboxMetadataAndProcessedEvents`, `AddChatSessionsAndMessages`)
   - ASP.NET Core Identity + JWT Bearer authentication & role/resource authorization (`Customer`, `SupportAgent`, `TeamLead`)
   - Versioned event contracts (`HelpDesk360.Contracts.Events`), transactional Outbox + retry/dead-lettering (`OutboxProcessor`), and idempotent consumers (`ProcessedEvents`)
   - Nearing-breach & breach escalation engine (`ISlaEscalationService`), `GET /api/v1/escalations`, `POST /api/v1/escalations/{id}/acknowledge`, and Azure Durable Functions `.NET` isolated SLA orchestrator (`src/HelpDesk360.Functions`) with local dev monitor fallback
+  - Real-time SignalR chat (`/hubs/chat`, `/api/v1/chats`) with persisted chat history, ticket association/conversion, Customer Live Chat Widget, and Agent Chat Inbox
+  - Email delivery adapter (`IEmailSender`: `LoggingEmailSender` locally, `SmtpEmailSender` + Azure Key Vault `KeyVault:VaultUri` via Managed Identity in Azure)
   - See [Event Contracts & Durable SLA Clock](docs/event-contracts.md), [M1 Implementation Plan](docs/m1-implementation-plan.md), and [Database Design](docs/database-design.md)
 - See [M1 Implementation Plan](docs/m1-implementation-plan.md) and [Database Design](docs/database-design.md) for details and upcoming vertical slices.
 

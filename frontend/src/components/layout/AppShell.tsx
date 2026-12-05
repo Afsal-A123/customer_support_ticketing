@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../../features/auth/AuthContext';
+import { CustomerChatWidget } from '../../features/chat/CustomerChatWidget';
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { user, logout } = useAuth();
@@ -16,6 +17,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const navItems = [
     { to: '/dashboard', label: 'Workspace', show: true },
     { to: '/tickets/new', label: 'New Ticket', show: isCustomer },
+    { to: '/chat', label: isCustomer ? 'Live Chat' : 'Chat Inbox', show: true },
     { to: '/teams', label: 'Teams & Agents', show: isTeamLead || isAgent },
     { to: '/reports', label: 'SLA & Reports', show: isTeamLead },
   ].filter((item) => item.show);
@@ -72,6 +74,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </header>
 
       <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
+      <CustomerChatWidget />
     </div>
   );
 }

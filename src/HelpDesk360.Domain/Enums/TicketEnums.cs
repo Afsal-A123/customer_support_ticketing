@@ -30,3 +30,10 @@ public enum EscalationType
     Breached = 1,
     Manual = 2
 }
+
+public enum ChatSessionStatus
+{
+    Active = 0,
+    ConvertedToTicket = 1,
+    Closed = 2
+}
