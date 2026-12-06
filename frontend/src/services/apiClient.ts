@@ -7,6 +7,12 @@ import type {
   UserProfile,
 } from '../types/auth';
 import type {
+  AiDraftResponse,
+  AiRiskAssessment,
+  KnowledgeArticleItem,
+  KnowledgeSearchHit,
+} from '../types/knowledge';
+import type {
   ChatMessageItem,
   ChatSessionDetail,
   ChatSessionItem,
@@ -363,4 +369,57 @@ export const apiClient = {
       { method: 'POST', body: JSON.stringify(payload) },
       token,
     ),
+
+  getKnowledgeArticles: (token: string, params?: { status?: string; category?: string; search?: string }) => {
+    const sp = new URLSearchParams();
+    if (params?.status) sp.set('status', params.status);
+    if (params?.category) sp.set('category', params.category);
+    if (params?.search) sp.set('search', params.search);
+    const qs = sp.toString();
+    return request<KnowledgeArticleItem[]>(
+      `/api/v1/knowledge/articles${qs ? `?${qs}` : ''}`,
+      { method: 'GET' },
+      token,
+    );
+  },
+
+  searchKnowledge: (token: string, q: string) =>
+    request<KnowledgeSearchHit[]>(
+      `/api/v1/knowledge/articles/search?q=${encodeURIComponent(q)}&topK=5`,
+      { method: 'GET' },
+      token,
+    ),
+
+  createKnowledgeArticle: (
+    token: string,
+    payload: { title: string; content: string; category: string; publishImmediately: boolean },
+  ) =>
+    request<KnowledgeArticleItem>(
+      '/api/v1/knowledge/articles',
+      { method: 'POST', body: JSON.stringify(payload) },
+      token,
+    ),
+
+  updateKnowledgeArticle: (
+    token: string,
+    id: string,
+    payload: { title: string; content: string; category: string },
+  ) =>
+    request<KnowledgeArticleItem>(
+      `/api/v1/knowledge/articles/${id}`,
+      { method: 'PUT', body: JSON.stringify(payload) },
+      token,
+    ),
+
+  publishKnowledgeArticle: (token: string, id: string) =>
+    request<KnowledgeArticleItem>(`/api/v1/knowledge/articles/${id}/publish`, { method: 'POST' }, token),
+
+  archiveKnowledgeArticle: (token: string, id: string) =>
+    request<void>(`/api/v1/knowledge/articles/${id}`, { method: 'DELETE' }, token),
+
+  generateAiDraft: (token: string, ticketId: string) =>
+    request<AiDraftResponse>(`/api/v1/tickets/${ticketId}/ai-drafts`, { method: 'POST' }, token),
+
+  assessAiRisk: (token: string, ticketId: string) =>
+    request<AiRiskAssessment>(`/api/v1/tickets/${ticketId}/ai-risk`, { method: 'GET' }, token),
 };

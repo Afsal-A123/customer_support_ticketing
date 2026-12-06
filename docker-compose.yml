@@ -17,5 +17,35 @@ services:
       timeout: 5s
       retries: 10
 
+  api:
+    profiles: ["fullstack"]
+    build:
+      context: .
+      dockerfile: src/HelpDesk360.API/Dockerfile
+    container_name: helpdesk360-api
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=${POSTGRES_DB:-helpdesk360};Username=${POSTGRES_USER:-helpdesk};Password=${POSTGRES_PASSWORD:-helpdesk_dev_password}
+      Jwt__SigningKey: ${Jwt__SigningKey:-LOCAL-DEV-ONLY-REPLACE-VIA-ENV-MIN-32-CHARS}
+      Cors__AllowedOrigins__0: http://localhost:3000
+      Cors__AllowedOrigins__1: http://localhost:5173
+      Seed__EnableDemoUsers: ${Seed__EnableDemoUsers:-false}
+    ports:
+      - "${API_PORT:-5080}:8080"
+
+  frontend:
+    profiles: ["fullstack"]
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    container_name: helpdesk360-frontend
+    depends_on:
+      - api
+    ports:
+      - "${FRONTEND_PORT:-3000}:80"
+
 volumes:
   helpdesk360_pgdata:

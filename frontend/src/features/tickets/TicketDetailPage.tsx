@@ -2,6 +2,7 @@ import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { AppShell } from '../../components/layout/AppShell';
 import { ApiError, apiClient } from '../../services/apiClient';
+import type { AiDraftResponse, AiRiskAssessment } from '../../types/knowledge';
 import type { AgentItem, TicketDetail, TicketReply } from '../../types/tickets';
 import { useAuth } from '../auth/AuthContext';
 
@@ -23,6 +24,10 @@ export function TicketDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [actionBusy, setActionBusy] = useState(false);
+
+  const [aiDraft, setAiDraft] = useState<AiDraftResponse | null>(null);
+  const [aiRisk, setAiRisk] = useState<AiRiskAssessment | null>(null);
+  const [aiBusy, setAiBusy] = useState(false);
 
   const isTeamLead = user?.roles.includes('TeamLead') ?? false;
   const isAgent = user?.roles.includes('SupportAgent') ?? false;
@@ -183,6 +188,40 @@ export function TicketDetailPage() {
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Unable to download attachment.');
     }
+  };
+
+  const handleGenerateAiDraft = async () => {
+    if (!token || !ticket) return;
+    setAiBusy(true);
+    setError(null);
+    try {
+      const draft = await apiClient.generateAiDraft(token, ticket.id);
+      setAiDraft(draft);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Unable to generate AI draft.');
+    } finally {
+      setAiBusy(false);
+    }
+  };
+
+  const handleAssessAiRisk = async () => {
+    if (!token || !ticket) return;
+    setAiBusy(true);
+    setError(null);
+    try {
+      const risk = await apiClient.assessAiRisk(token, ticket.id);
+      setAiRisk(risk);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Unable to assess AI risk.');
+    } finally {
+      setAiBusy(false);
+    }
+  };
+
+  const handleApproveDraftIntoComposer = () => {
+    if (!aiDraft) return;
+    setReplyVisibility('Public');
+    setReplyText(aiDraft.draftReply);
   };
 
   const isClosedOrResolved = ticket?.status === 'Resolved' || ticket?.status === 'Closed';
@@ -581,6 +620,83 @@ export function TicketDetailPage() {
                 </ul>
               )}
             </div>
+
+            {isStaff && (
+              <div className="rounded-xl border border-indigo-200 bg-indigo-50/40 p-5 shadow-xs space-y-4">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-sm font-semibold uppercase tracking-wider text-indigo-900">
+                    AI Assistant (Agent-Approved)
+                  </h2>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    disabled={aiBusy}
+                    onClick={handleGenerateAiDraft}
+                    className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-60 cursor-pointer"
+                  >
+                    {aiBusy ? 'Generating...' : 'Generate AI Draft'}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={aiBusy}
+                    onClick={handleAssessAiRisk}
+                    className="rounded-lg border border-indigo-300 bg-white px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 disabled:opacity-60 cursor-pointer"
+                  >
+                    Assess Risk
+                  </button>
+                </div>
+
+                {aiDraft && (
+                  <div className="rounded-lg border border-indigo-200 bg-white p-3 space-y-2 text-xs">
+                    <div className="flex items-center justify-between">
+                      <span className="font-semibold text-slate-900">
+                        {aiDraft.hasSufficientSources ? 'Grounded Draft' : 'Insufficient KB Sources'}
+                      </span>
+                      <span className="text-slate-400 font-mono">{aiDraft.promptVersion}</span>
+                    </div>
+                    <p className="whitespace-pre-wrap text-slate-700">{aiDraft.draftReply}</p>
+
+                    {aiDraft.sources.length > 0 && (
+                      <div className="border-t border-slate-100 pt-2 space-y-1">
+                        <p className="font-semibold text-slate-600">Cited Knowledge Sources:</p>
+                        <ul className="list-disc pl-4 space-y-0.5 text-slate-600">
+                          {aiDraft.sources.map((src) => (
+                            <li key={src.articleId}>
+                              <strong>{src.title}</strong> ({src.category})
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={handleApproveDraftIntoComposer}
+                      className="w-full rounded bg-emerald-600 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 cursor-pointer"
+                    >
+                      Insert into Reply Box (Review Before Sending)
+                    </button>
+                  </div>
+                )}
+
+                {aiRisk && (
+                  <div className="rounded-lg border border-amber-200 bg-white p-3 space-y-1 text-xs">
+                    <div className="flex items-center justify-between">
+                      <span className="font-semibold text-slate-900">
+                        Advisory Risk: {aiRisk.riskLevel}
+                      </span>
+                      <span className="rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-800">
+                        Advisory Only
+                      </span>
+                    </div>
+                    <p className="text-slate-700">{aiRisk.reason}</p>
+                    <p className="text-slate-500">Recommended: {aiRisk.recommendedAction}</p>
+                  </div>
+                )}
+              </div>
+            )}
           </aside>
         </div>
       )}

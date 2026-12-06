@@ -55,6 +55,50 @@ namespace HelpDesk360.Infrastructure.Persistence.Migrations
                     b.ToTable("Agents", (string)null);
                 });
 
+            modelBuilder.Entity("HelpDesk360.Domain.Entities.AiDraftAudit", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AgentUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DraftText")
+                        .IsRequired()
+                        .HasMaxLength(8000)
+                        .HasColumnType("character varying(8000)");
+
+                    b.Property<bool>("HasSufficientSources")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("ModelDeployment")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("PromptVersion")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("RetrievedArticleIdsJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<Guid>("TicketId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TicketId", "CreatedAtUtc");
+
+                    b.ToTable("AiDraftAudits", (string)null);
+                });
+
             modelBuilder.Entity("HelpDesk360.Domain.Entities.AssignmentState", b =>
                 {
                     b.Property<Guid>("Id")
@@ -206,6 +250,96 @@ namespace HelpDesk360.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("Customers", (string)null);
+                });
+
+            modelBuilder.Entity("HelpDesk360.Domain.Entities.KnowledgeArticle", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasMaxLength(32000)
+                        .HasColumnType("character varying(32000)");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("PublishedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .HasColumnType("character varying(24)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Status", "Category");
+
+                    b.ToTable("KnowledgeArticles", (string)null);
+                });
+
+            modelBuilder.Entity("HelpDesk360.Domain.Entities.KnowledgeArticleChunk", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ArticleId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("ArticleVersion")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ChunkIndex")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("EmbeddingJson")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("SearchDocumentId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SearchDocumentId")
+                        .IsUnique();
+
+                    b.HasIndex("ArticleId", "ChunkIndex")
+                        .IsUnique();
+
+                    b.ToTable("KnowledgeArticleChunks", (string)null);
                 });
 
             modelBuilder.Entity("HelpDesk360.Domain.Entities.OutboxMessage", b =>
@@ -926,6 +1060,17 @@ namespace HelpDesk360.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("HelpDesk360.Domain.Entities.KnowledgeArticleChunk", b =>
+                {
+                    b.HasOne("HelpDesk360.Domain.Entities.KnowledgeArticle", "Article")
+                        .WithMany("Chunks")
+                        .HasForeignKey("ArticleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Article");
+                });
+
             modelBuilder.Entity("HelpDesk360.Domain.Entities.SlaPolicy", b =>
                 {
                     b.HasOne("HelpDesk360.Domain.Entities.Priority", "Priority")
@@ -1112,6 +1257,11 @@ namespace HelpDesk360.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("HelpDesk360.Domain.Entities.Customer", b =>
                 {
                     b.Navigation("Tickets");
+                });
+
+            modelBuilder.Entity("HelpDesk360.Domain.Entities.KnowledgeArticle", b =>
+                {
+                    b.Navigation("Chunks");
                 });
 
             modelBuilder.Entity("HelpDesk360.Domain.Entities.Priority", b =>

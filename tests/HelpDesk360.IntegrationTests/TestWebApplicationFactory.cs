@@ -33,6 +33,7 @@ public class TestWebApplicationFactory : WebApplicationFactory<Program>
                 ["Jwt:SigningKey"] = TestSigningKey,
                 ["Jwt:AccessTokenMinutes"] = "30",
                 ["RateLimiting:AuthPermitLimit"] = "1000",
+                ["RateLimiting:AiPermitLimit"] = "1000",
                 ["Messaging:EnableOutboxWorker"] = "false",
                 ["SlaClock:EnableLocalMonitor"] = "false",
                 ["Seed:EnableDemoUsers"] = "true",

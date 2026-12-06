@@ -1,0 +1,62 @@
+name: Deploy to Azure (OIDC Template)
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target deployment environment
+        required: true
+        default: staging
+        type: choice
+        options:
+          - staging
+          - production
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy HelpDesk360 (${{ inputs.environment }})
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Publish API artifact
+        run: dotnet publish src/HelpDesk360.API/HelpDesk360.API.csproj -c Release -o ./artifacts/api
+
+      - name: Publish Functions artifact
+        run: dotnet publish src/HelpDesk360.Functions/HelpDesk360.Functions.csproj -c Release -o ./artifacts/functions
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Build Frontend artifact
+        run: |
+          npm ci --prefix frontend
+          npm run build --prefix frontend
+
+      - name: Azure Login (OpenID Connect)
+        if: vars.AZURE_CLIENT_ID != '' && vars.AZURE_TENANT_ID != '' && vars.AZURE_SUBSCRIPTION_ID != ''
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Deploy Placeholder Notice
+        if: vars.AZURE_CLIENT_ID == ''
+        run: |
+          echo "Configure GitHub Environment variables (AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID) and target resource names before running live Azure deployment."

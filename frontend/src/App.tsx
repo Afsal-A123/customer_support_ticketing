@@ -5,6 +5,7 @@ import { LoginPage } from './features/auth/LoginPage';
 import { RegisterPage } from './features/auth/RegisterPage';
 import { ChatPage } from './features/chat/ChatPage';
 import { DashboardPage } from './features/dashboard/DashboardPage';
+import { KnowledgeBasePage } from './features/knowledge/KnowledgeBasePage';
 import { ReportsAndSlaPage } from './features/reports/ReportsAndSlaPage';
 import { TeamManagementPage } from './features/teams/TeamManagementPage';
 import { CreateTicketPage } from './features/tickets/CreateTicketPage';
@@ -80,6 +81,14 @@ export function App() {
             element={
               <ProtectedRoute>
                 <ChatPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/knowledge"
+            element={
+              <ProtectedRoute>
+                <KnowledgeBasePage />
               </ProtectedRoute>
             }
           />

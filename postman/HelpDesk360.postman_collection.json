@@ -1,8 +1,8 @@
 {
   "info": {
     "_postman_id": "7f3e2d91-5c4a-4b11-9d20-360000000001",
-    "name": "HelpDesk360 API (Milestone 1)",
-    "description": "Postman collection covering Authentication, Customer Ticketing, Agent Queue, Team Lead Management, SLA Policies, and Reports.",
+    "name": "HelpDesk360 API (Milestones 1–4)",
+    "description": "Postman collection covering Authentication, Customer Ticketing, Agent Queue, Team Lead Management, SLA Policies, Reports, Live Chat, Knowledge Base, and Grounded AI Assistance.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -14,7 +14,9 @@
     { "key": "ticketId", "value": "" },
     { "key": "teamId", "value": "" },
     { "key": "agentId", "value": "" },
-    { "key": "policyId", "value": "" }
+    { "key": "policyId", "value": "" },
+    { "key": "chatId", "value": "" },
+    { "key": "articleId", "value": "" }
   ],
   "item": [
     {
@@ -310,6 +312,124 @@
             "method": "GET",
             "header": [{ "key": "Authorization", "value": "Bearer {{teamLeadToken}}" }],
             "url": "{{baseUrl}}/api/v1/reports/agent-performance"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Live Chat",
+      "item": [
+        {
+          "name": "Start Chat Session",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"topic\": \"Need help with SAML SSO setup\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/chats"
+          }
+        },
+        {
+          "name": "List Active Chats",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{agentToken}}" }],
+            "url": "{{baseUrl}}/api/v1/chats"
+          }
+        },
+        {
+          "name": "Send Chat Message",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{agentToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Happy to help! Let me check your SSO configuration.\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/chats/{{chatId}}/messages"
+          }
+        },
+        {
+          "name": "Convert Chat to Ticket",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{agentToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"priorityId\": \"{{priorityId}}\",\n  \"category\": \"Technical Issue\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/chats/{{chatId}}/convert-to-ticket"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Knowledge Base and AI Assistance",
+      "item": [
+        {
+          "name": "Create Knowledge Article (TeamLead)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{teamLeadToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"SSO SAML Certificate Rotation Guide\",\n  \"content\": \"Upload the new IdP X.509 certificate under Security -> SAML SSO settings and enable dual-certificate validation during cutover.\",\n  \"category\": \"Security\",\n  \"publishImmediately\": false\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/knowledge/articles"
+          }
+        },
+        {
+          "name": "Publish Knowledge Article (TeamLead)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{teamLeadToken}}" }],
+            "url": "{{baseUrl}}/api/v1/knowledge/articles/{{articleId}}/publish"
+          }
+        },
+        {
+          "name": "Search Published Knowledge Articles",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+            "url": "{{baseUrl}}/api/v1/knowledge/articles/search?q=SAML+certificate&topK=5"
+          }
+        },
+        {
+          "name": "Archive Knowledge Article (TeamLead)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{teamLeadToken}}" }],
+            "url": "{{baseUrl}}/api/v1/knowledge/articles/{{articleId}}"
+          }
+        },
+        {
+          "name": "Generate Grounded AI Reply Draft (Agent/TeamLead)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{agentToken}}" }],
+            "url": "{{baseUrl}}/api/v1/tickets/{{ticketId}}/ai-drafts"
+          }
+        },
+        {
+          "name": "Get Advisory AI SLA Risk Assessment (Agent/TeamLead)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{agentToken}}" }],
+            "url": "{{baseUrl}}/api/v1/tickets/{{ticketId}}/ai-risk"
           }
         }
       ]

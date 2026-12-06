@@ -57,7 +57,7 @@ public sealed class TicketSlaOrchestratorTests
         await TicketSlaOrchestrator.RunTicketSlaClock(context);
 
         await context.DidNotReceiveWithAnyArgs()
-            .CallActivityAsync<bool>(default!, default);
+            .CallActivityAsync<bool>(Arg.Any<TaskName>(), Arg.Any<object?>(), Arg.Any<TaskOptions?>());
     }
 
     [Fact]

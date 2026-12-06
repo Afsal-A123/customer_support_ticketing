@@ -1,6 +1,7 @@
 using FluentValidation;
 using HelpDesk360.Application.Features.Auth;
 using HelpDesk360.Application.Features.Chat;
+using HelpDesk360.Application.Features.Knowledge;
 using HelpDesk360.Application.Features.Teams;
 using HelpDesk360.Application.Features.Tickets;
 using Microsoft.Extensions.DependencyInjection;
@@ -19,6 +20,8 @@ public static class DependencyInjection
         services.AddScoped<ISlaPolicyService, SlaPolicyService>();
         services.AddScoped<IReportService, ReportService>();
         services.AddScoped<IChatService, ChatService>();
+        services.AddScoped<IKnowledgeService, KnowledgeService>();
+        services.AddScoped<IAiAssistanceService, AiAssistanceService>();
         return services;
     }
 }
