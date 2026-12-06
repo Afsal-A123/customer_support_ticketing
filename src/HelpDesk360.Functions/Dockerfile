@@ -13,7 +13,7 @@ RUN dotnet restore src/HelpDesk360.Functions/HelpDesk360.Functions.csproj
 COPY src/ src/
 RUN dotnet publish src/HelpDesk360.Functions/HelpDesk360.Functions.csproj -c Release -o /home/site/wwwroot --no-restore
 
-FROM mcr.microsoft.com/azure-functions/dotnet-isolated:4-dotnet-isolated10.0 AS runtime
+FROM --platform=linux/amd64 mcr.microsoft.com/azure-functions/dotnet-isolated:4-dotnet-isolated10.0 AS runtime
 ENV AzureWebJobsScriptRoot=/home/site/wwwroot \
     AzureFunctionsJobHost__Logging__Console__IsEnabled=true
 
